@@ -27,6 +27,7 @@ jobs:
       # folders sit at the same place as in the source layout.
       - name: Unpack the project zip
         shell: pwsh
+        working-directory: .
         run: if (Test-Path OpenTrader-XAUUSD-web.zip) { Expand-Archive -Path OpenTrader-XAUUSD-web.zip -DestinationPath . -Force }
 
       - name: Install Node

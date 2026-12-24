@@ -28,14 +28,22 @@ jobs:
       - name: Unpack the project zip
         shell: pwsh
         working-directory: .
-        run: if (Test-Path OpenTrader-XAUUSD-web.zip) { Expand-Archive -Path OpenTrader-XAUUSD-web.zip -DestinationPath . -Force }
+        run: |
+          $zip = if (Test-Path "OpenTrader-XAUUSD-web.zip") { "OpenTrader-XAUUSD-web.zip" }
+                 elseif (Test-Path "OpenTrader-XAUUSD-web-FIXED.zip") { "OpenTrader-XAUUSD-web-FIXED.zip" }
+                 else { $null }
+          if ($zip) {
+            tar -xf $zip
+          }
+          if (-not (Test-Path "opentrader/package-lock.json")) {
+            Write-Error "opentrader/package-lock.json not found! Make sure OpenTrader-XAUUSD-web.zip is at the root of the repo."
+            exit 1
+          }
 
       - name: Install Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: opentrader/package-lock.json
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
